@@ -65,25 +65,46 @@ function editor(code,{tests,onPass}={}){
   return d;
 }
 
+const lvN=l=>+(l.level.match(/\d+/)||[0])[0];
+const ORDER=[...LESSONS].sort((a,b)=>lvN(a)-lvN(b)||a.id-b.id);
+function badges(){
+  const done=LESSONS.filter(l=>P(l.id).done).length;
+  const perfect=LESSONS.some(l=>P(l.id).quiz!=null&&P(l.id).quiz===l.quiz.length);
+  const lv={};LESSONS.forEach(l=>{(lv[l.level]??=[]).push(l)});
+  const fullLevel=Object.values(lv).some(a=>a.every(l=>P(l.id).done));
+  const exs=LESSONS.reduce((n,l)=>n+Object.values(P(l.id).ex).filter(Boolean).length,0);
+  return [
+    ['🌱','أول درس',done>=1],['📘','5 دروس',done>=5],['🥈','10 دروس',done>=10],['🥇','20 درس',done>=20],
+    ['💯','اختبار بدرجة كاملة',perfect],['🧩','10 تمارين صح',exs>=10],['🏅','مستوى كامل',fullLevel],['🏆','كل الدروس',done===LESSONS.length]];
+}
+function listHTML(q){
+  q=(q||'').trim().toLowerCase();
+  const items=ORDER.filter(l=>!q||(l.title+' '+l.goals.join(' ')+' '+l.level).toLowerCase().includes(q));
+  if(!items.length)return '<div class="note">مفيش نتائج. جرّب كلمة تانية أو اسأل <a href="#/assistant">المساعد الذكي</a>.</div>';
+  return items.map((l,i)=>`${i===0||items[i-1].level!==l.level?`<h3 class="lvl">${l.level} <small>(${LESSONS.filter(x=>x.level===l.level&&P(x.id).done).length}/${LESSONS.filter(x=>x.level===l.level).length})</small></h3>`:''}<a href="#/lesson/${l.id}" class="${P(l.id).done?'done':''}"><span class="num">${P(l.id).done?'✓':l.id}</span><span class="grow">${l.title}<small>${l.level} · ${l.mins} دقيقة</small></span>${P(l.id).quiz!=null?`<span class="tag ok">اختبار ${P(l.id).quiz}/${l.quiz.length}</span>`:''}</a>`).join('');
+}
 function home(){
   const done=LESSONS.filter(l=>P(l.id).done).length,pct=Math.round(done/LESSONS.length*100);
-  const next=LESSONS.find(l=>!P(l.id).done)||LESSONS[0];
+  const next=ORDER.find(l=>!P(l.id).done)||ORDER[0];
   $('#app').innerHTML=`<div class="hero"><h1>تعلّم بايثون من الصفر</h1><p>دروس مكتوبة بالعربي، رسومات، أمثلة تشغّلها في المتصفح، تمارين واختبارات.</p>
-  <div class="bar"><i style="width:${pct}%"></i></div><p class="status" style="color:#fff">${done} من ${LESSONS.length} دروس (${pct}%)</p>
+  <div class="bar"><i style="width:${pct}%"></i></div><p class="status" style="color:#fff">${done} من ${LESSONS.length} درس (${pct}%)</p>
   <a class="btn" style="display:inline-block;text-decoration:none;margin:10px 0 0;background:#ffd43b;color:#1d2433;padding:8px 16px;border-radius:10px;font-weight:700" href="#/lesson/${next.id}">${done?'كمّل من حيث وقفت':'ابدأ التعلّم'}</a></div>
-  <h2>المنهج</h2><div class="lessons">${LESSONS.map((l,i)=>`${i===0||LESSONS[i-1].level!==l.level?`<h3 class="lvl">${l.level}</h3>`:''}<a href="#/lesson/${l.id}" class="${P(l.id).done?'done':''}"><span class="num">${P(l.id).done?'✓':l.id}</span><span class="grow">${l.title}<small>${l.level} · ${l.mins} دقيقة</small></span>${P(l.id).quiz!=null?`<span class="tag ok">اختبار ${P(l.id).quiz}/${l.quiz.length}</span>`:''}</a>`).join('')}</div>
+  <div class="badges">${badges().map(b=>`<span class="badge ${b[2]?'on':''}" title="${b[1]}">${b[0]}<small>${b[1]}</small></span>`).join('')}</div>
+  <h2>المنهج</h2><input id="search" class="search" type="search" placeholder="🔎 ابحث عن درس (مثلاً: قوائم، class، Flask)">
+  <div class="lessons" id="list">${listHTML('')}</div>
   <div class="note">جرّب <a href="#/assistant">المساعد الذكي</a> لتكتب له طلبك فيكتب لك الكود، أو تسأله عن أي درس.</div>`;
+  $('#search').oninput=e=>{$('#list').innerHTML=listHTML(e.target.value)};
 }
 
 function lesson(id){
   const l=LESSONS.find(x=>x.id==id);if(!l)return home();
-  const p=P(l.id),app=$('#app');
+  const p=P(l.id),app=$('#app'),oi=ORDER.indexOf(l);
   app.innerHTML=`<a href="#/" class="status">← كل الدروس</a><h1>${l.id}. ${l.title}</h1><div class="status">${l.level} · ${l.mins} دقيقة</div>
   <div class="card"><b>هتتعلم:</b><ul>${l.goals.map(g=>`<li>${g}</li>`).join('')}</ul></div>
-  <div class="video">🎬 الفيديو قريباً<br><small>(هنا بيتحط فيديو يوتيوب للدرس)</small></div>
+  ${videoHTML(l)}
   <div id="b1">${l.body}</div><div id="ex1"></div>${l.body2?`<div>${l.body2}</div><div id="ex2"></div>`:''}
   <div class="note">${l.note}</div><h2>تمارين</h2><div id="exs"></div><h2>اختبار سريع</h2><div id="quiz" class="card"></div>
-  <div class="nav">${l.id>1?`<a href="#/lesson/${l.id-1}">→ الدرس السابق</a>`:'<span></span>'}${l.id<LESSONS.length?`<a href="#/lesson/${l.id+1}">الدرس التالي ←</a>`:'<span></span>'}</div>`;
+  <div class="nav">${oi>0?`<a href="#/lesson/${ORDER[oi-1].id}">→ ${ORDER[oi-1].title}</a>`:'<span></span>'}${oi<ORDER.length-1?`<a href="#/lesson/${ORDER[oi+1].id}">${ORDER[oi+1].title} ←</a>`:'<span></span>'}</div>`;
   l.examples.forEach(c=>$('#ex1').appendChild(editor(c)));
   if(l.examples2)l.examples2.forEach(c=>$('#ex2').appendChild(editor(c)));
   l.exercises.forEach((e,i)=>{const w=document.createElement('div');w.className='card';
@@ -121,7 +142,7 @@ async function askAI(q,log,btn){
     if(!window.AI_URL)throw new Error('المساعد لسه مش متوصّل بالسيرفر.');
     const r=await fetch(window.AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history.slice(-8)})});
     const j=await r.json();if(!r.ok)throw new Error(j.error||('خطأ '+r.status));
-    ai.textContent='';renderAI(j.reply,ai);history.push({role:'assistant',content:j.reply});
+    ai.textContent='';renderAI(j.reply,ai);{const sl=suggestLesson(q+' '+j.reply);if(sl){const a=document.createElement('a');a.className='sugg';a.href='#/lesson/'+sl.id;a.textContent='📚 درس مناسب ليك: '+sl.title;ai.appendChild(a)}}history.push({role:'assistant',content:j.reply});
   }catch(e){ai.textContent='⚠️ '+e.message;history.pop()}
   btn.disabled=false;ai.scrollIntoView({block:'nearest'});
 }
@@ -138,3 +159,22 @@ function assistant(){
 }
 function route(){const m=location.hash.match(/#\/lesson\/(\d+)/);scrollTo(0,0);location.hash==='#/assistant'?assistant():m?lesson(m[1]):home()}
 addEventListener('hashchange',route);route();
+
+const PLAYLIST='PLDoPjvoNmBAyE_gei5d18qkfIe-Z8mocs';
+function videoHTML(l){
+  const q=encodeURIComponent('Elzero Learn Python in Arabic '+(window.VQ&&VQ[l.id]||l.title));
+  return `<div class="video2"><b>🎬 فيديو الشرح</b><p class="status">كورس بايثون بالعربي من قناة Elzero Web School (مجاني على يوتيوب).</p>
+  <div id="vbox"><button class="btn" onclick="loadVideo()">▶ شغّل الكورس هنا</button> <a class="btn alt" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">🔎 دوّر على الدرس ده في الكورس</a></div></div>`;
+}
+function loadVideo(){
+  $('#vbox').innerHTML=`<div class="vframe"><iframe src="https://www.youtube.com/embed/videoseries?list=${PLAYLIST}" title="Mastering Python" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="status" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=${PLAYLIST}">افتح على يوتيوب</a>`;
+}
+function suggestLesson(text){
+  const t=text.toLowerCase();let best=null,bs=0;
+  for(const l of LESSONS){
+    const words=(l.title+' '+l.goals.join(' ')+' '+l.examples.join(' ')).toLowerCase().match(/[a-z_]{3,}|[\u0600-\u06ff]{4,}/g)||[];
+    let sc=0;for(const w of new Set(words)){if(t.includes(w))sc+=w.length>5?2:1}
+    if(sc>bs){bs=sc;best=l}
+  }
+  return bs>=4?best:null;
+}
