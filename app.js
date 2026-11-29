@@ -12,7 +12,7 @@ function loadPy(){
   return pyReady??=new Promise((res,rej)=>{
     const s=document.createElement('script');
     s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
-    s.onload=async()=>{try{res(await loadPyodide())}catch(e){rej(e)}};
+    s.onload=async()=>{try{{const p=await loadPyodide();await p.runPythonAsync("import os,warnings\nos.environ['MPLBACKEND']='AGG'\nwarnings.filterwarnings('ignore',message='.*non-interactive.*')");res(p)}}catch(e){rej(e)}};
     s.onerror=()=>rej(new Error('تعذّر تحميل Pyodide. تأكد من الإنترنت.'));
     document.head.appendChild(s);
   });
@@ -22,7 +22,7 @@ async function runPy(code,ns){
   py.setStdout({batched:t=>out+=t+'\n'});py.setStderr({batched:t=>out+=t+'\n'});
   const g=ns||py.globals.get('dict')();
   try{try{await py.loadPackagesFromImports(code)}catch(_){}
-  await py.runPythonAsync(code,{globals:g});return{ok:true,out:out.trimEnd(),g}}
+  await py.runPythonAsync(code,{globals:g});const plots=await grabPlots(py);return{ok:true,out:out.trimEnd(),g,plots}}
   catch(e){const m=String(e.message).split('\n').filter(Boolean);return{ok:false,out:out.trimEnd(),err:friendly(m[m.length-1]||String(e)),g}}
 }
 function friendly(l){
@@ -31,6 +31,21 @@ function friendly(l){
   if(/NameError/.test(l))return l+'\n💡 المتغير أو الدالة دي مش متعرّفة قبل الاستخدام، أو الاسم مكتوب غلط.';
   if(/TypeError/.test(l))return l+'\n💡 نوع القيمة مش مناسب للعملية.';
   return l;
+}
+async function grabPlots(py){
+  try{const r=await py.runPythonAsync(`
+import sys,io,base64
+_res=[]
+if 'matplotlib.pyplot' in sys.modules:
+    import matplotlib.pyplot as _plt
+    for _n in _plt.get_fignums():
+        _b=io.BytesIO(); _plt.figure(_n).savefig(_b,format='png',dpi=80,bbox_inches='tight'); _res.append(base64.b64encode(_b.getvalue()).decode())
+    _plt.close('all')
+_res`);const a=r.toJs();r.destroy?.();return a}catch(e){return[]}
+}
+function showPlots(d,r){
+  d.querySelectorAll('.plot').forEach(x=>x.remove());
+  (r.plots||[]).forEach(b=>{const im=document.createElement('img');im.className='plot';im.alt='رسم بياني';im.src='data:image/png;base64,'+b;d.appendChild(im)});
 }
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 
@@ -42,14 +57,14 @@ function editor(code,{tests,onPass}={}){
   const out=d.querySelector('.out');
   d.querySelector('.reset').onclick=()=>{ta.value=code;out.textContent='';out.className='out'};
   d.querySelector('.run').onclick=async e=>{
-    e.target.disabled=true;out.className='out';out.textContent='جاري التحميل…';
-    try{const r=await runPy(ta.value);out.textContent=(r.out?r.out+'\n':'')+(r.ok?'':r.err);if(!r.ok)out.classList.add('err');else if(!r.out)out.textContent='(تم التنفيذ، مفيش ناتج مطبوع)'}
+    e.target.disabled=true;out.className='out';out.textContent='جاري التحميل… (أول مرة للمكتبات الكبيرة زي pandas ممكن تاخد دقيقة)';
+    try{const r=await runPy(ta.value);showPlots(d,r);out.textContent=(r.out?r.out+'\n':'')+(r.ok?'':r.err);if(!r.ok)out.classList.add('err');else if(!r.out)out.textContent='(تم التنفيذ، مفيش ناتج مطبوع)'}
     catch(x){out.textContent=x.message;out.classList.add('err')}
     e.target.disabled=false};
   if(tests)d.querySelector('.check').onclick=async e=>{
     e.target.disabled=true;const ul=d.querySelector('.tests');ul.innerHTML='';out.className='out';out.textContent='جاري الفحص…';
     try{
-      const r=await runPy(ta.value);out.textContent=(r.out?r.out+'\n':'')+(r.ok?'':r.err);
+      const r=await runPy(ta.value);showPlots(d,r);out.textContent=(r.out?r.out+'\n':'')+(r.ok?'':r.err);
       if(!r.ok)out.classList.add('err');
       let all=r.ok;
       for(const t of tests){let ok=false;
