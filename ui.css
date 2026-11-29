@@ -80,3 +80,7 @@ textarea.code{border-radius:12px}
 @media(min-width:900px){main{max-width:860px}}
 
 .badges::-webkit-scrollbar{display:none}.video2 a:not(.btn){color:var(--accent)}
+#app>.grid{grid-template-columns:repeat(3,1fr)}
+.pl .day .ls a{text-decoration:none}
+.video2 a:not([class*=btn]):not(.lnk){color:var(--accent)!important}
+.card ul{margin:6px 0;padding-inline-start:22px}.card li{margin:2px 0}
