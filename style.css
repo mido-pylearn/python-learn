@@ -46,3 +46,5 @@ button.btn:disabled{opacity:.5}
 .msg .codebox{white-space:normal}
 .askrow{display:flex;gap:8px}.askrow textarea{flex:1;min-height:70px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .chips button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:4px 12px;margin:3px;font:inherit;font-size:14px;cursor:pointer}
+
+.lvl{margin:18px 0 6px;color:var(--accent);font-size:17px}
