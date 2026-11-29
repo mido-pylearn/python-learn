@@ -84,3 +84,5 @@ textarea.code{border-radius:12px}
 .pl .day .ls a{text-decoration:none}
 .video2 a:not([class*=btn]):not(.lnk){color:var(--accent)!important}
 .card ul{margin:6px 0;padding-inline-start:22px}.card li{margin:2px 0}
+a.btn.alt{color:var(--fg,inherit)!important;background:transparent;text-decoration:none;font-weight:600}
+a.btn.alt:hover{text-decoration:underline}
