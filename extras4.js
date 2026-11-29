@@ -12,7 +12,7 @@ function stats(){
   let done=0,ex=0,quiz=0;
   for(const id in prog){const p=prog[id]||{};if(p.done)done++;ex+=Object.values(p.ex||{}).filter(Boolean).length;quiz+=p.quiz||0}
   let ch=0;for(const u in lb)ch+=Object.keys(lb[u].solved||{}).length;
-  const xp=done*50+ex*10+quiz*3+ch*25+qp.right*3+qp.total;
+  const xp=done*50+ex*10+quiz*3+ch*25+qp.right*3+qp.total+Object.values(J('exams',{})).filter(e=>e&&e.pass).length*100;
   let L=1;while(start(L+1)<=xp)L++;
   return{xp,done,ex,ch,L,title:TITLES[Math.min(L-1,TITLES.length-1)],from:start(L),to:start(L+1),qp}
 }
