@@ -72,7 +72,7 @@ function home(){
   <div class="bar"><i style="width:${pct}%"></i></div><p class="status" style="color:#fff">${done} من ${LESSONS.length} دروس (${pct}%)</p>
   <a class="btn" style="display:inline-block;text-decoration:none;margin:10px 0 0;background:#ffd43b;color:#1d2433;padding:8px 16px;border-radius:10px;font-weight:700" href="#/lesson/${next.id}">${done?'كمّل من حيث وقفت':'ابدأ التعلّم'}</a></div>
   <h2>المنهج</h2><div class="lessons">${LESSONS.map(l=>`<a href="#/lesson/${l.id}" class="${P(l.id).done?'done':''}"><span class="num">${P(l.id).done?'✓':l.id}</span><span class="grow">${l.title}<small>${l.level} · ${l.mins} دقيقة</small></span>${P(l.id).quiz!=null?`<span class="tag ok">اختبار ${P(l.id).quiz}/${l.quiz.length}</span>`:''}</a>`).join('')}</div>
-  <div class="note">باقي المستويات (قوائم، ملفات، OOP، متقدم) قيد الإضافة. المساعد الذكي يحتاج سيرفر ومفتاح API، وهو غير مفعّل في هذه النسخة.</div>`;
+  <div class="note">باقي المستويات (قوائم، ملفات، OOP، متقدم) قيد الإضافة. جرّب <a href="#/assistant">المساعد الذكي</a> لتكتب له طلبك فيكتب لك الكود.</div>`;
 }
 
 function lesson(id){
@@ -104,5 +104,37 @@ function maybeDone(l,p){
   const exOk=l.exercises.every((_,i)=>p.ex[i]),qOk=p.quiz!=null&&p.quiz>=Math.ceil(l.quiz.length*0.6);
   if(exOk&&qOk&&!p.done){p.done=true}save();
 }
-function route(){const m=location.hash.match(/#\/lesson\/(\d+)/);scrollTo(0,0);m?lesson(m[1]):home()}
+const history=[];
+function renderAI(text,box){
+  // split ```code``` blocks: text stays plain, code gets a runnable editor
+  const parts=text.split(/```(?:python|py)?\n?/);
+  parts.forEach((t,i)=>{
+    if(i%2===0){if(t.trim()){const d=document.createElement('div');d.textContent=t.trim();box.appendChild(d)}}
+    else box.appendChild(editor(t.replace(/\n$/,'')));
+  });
+}
+async function askAI(q,log,btn){
+  const me=document.createElement('div');me.className='msg me';me.textContent=q;log.appendChild(me);
+  const ai=document.createElement('div');ai.className='msg ai';ai.textContent='جاري التفكير…';log.appendChild(ai);
+  btn.disabled=true;history.push({role:'user',content:q});
+  try{
+    if(!window.AI_URL)throw new Error('المساعد لسه مش متوصّل بالسيرفر.');
+    const r=await fetch(window.AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history.slice(-8)})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||('خطأ '+r.status));
+    ai.textContent='';renderAI(j.reply,ai);history.push({role:'assistant',content:j.reply});
+  }catch(e){ai.textContent='⚠️ '+e.message;history.pop()}
+  btn.disabled=false;ai.scrollIntoView({block:'nearest'});
+}
+function assistant(){
+  $('#app').innerHTML=`<a href="#/" class="status">← كل الدروس</a><h1>🤖 المساعد الذكي</h1>
+  <p>اكتب اللي عايزه بالعربي أو الإنجليزي، وهيكتبلك كود بايثون مع شرح بسيط. تقدر تشغّل الكود هنا في المتصفح.</p>
+  <div class="chips">${['اكتب برنامج يحسب مضروب رقم','اشرحلي الفرق بين list و tuple','اعمل لعبة تخمين رقم','إيه معنى الخطأ NameError؟'].map(x=>`<button>${x}</button>`).join('')}</div>
+  <div class="chat" id="log"></div>
+  <div class="askrow"><textarea id="q" placeholder="اكتب طلبك هنا…"></textarea><button class="btn" id="send">إرسال</button></div>
+  <div class="note">المساعد ممكن يغلط. جرّب الكود قبل ما تعتمد عليه.</div>`;
+  const go=()=>{const q=$('#q').value.trim();if(q&&!$('#send').disabled){$('#q').value='';askAI(q,$('#log'),$('#send'))}};
+  $('#send').onclick=go;$('#q').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))go()};
+  document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;go()});
+}
+function route(){const m=location.hash.match(/#\/lesson\/(\d+)/);scrollTo(0,0);location.hash==='#/assistant'?assistant():m?lesson(m[1]):home()}
 addEventListener('hashchange',route);route();
