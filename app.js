@@ -71,8 +71,8 @@ function home(){
   $('#app').innerHTML=`<div class="hero"><h1>تعلّم بايثون من الصفر</h1><p>دروس مكتوبة بالعربي، رسومات، أمثلة تشغّلها في المتصفح، تمارين واختبارات.</p>
   <div class="bar"><i style="width:${pct}%"></i></div><p class="status" style="color:#fff">${done} من ${LESSONS.length} دروس (${pct}%)</p>
   <a class="btn" style="display:inline-block;text-decoration:none;margin:10px 0 0;background:#ffd43b;color:#1d2433;padding:8px 16px;border-radius:10px;font-weight:700" href="#/lesson/${next.id}">${done?'كمّل من حيث وقفت':'ابدأ التعلّم'}</a></div>
-  <h2>المنهج</h2><div class="lessons">${LESSONS.map(l=>`<a href="#/lesson/${l.id}" class="${P(l.id).done?'done':''}"><span class="num">${P(l.id).done?'✓':l.id}</span><span class="grow">${l.title}<small>${l.level} · ${l.mins} دقيقة</small></span>${P(l.id).quiz!=null?`<span class="tag ok">اختبار ${P(l.id).quiz}/${l.quiz.length}</span>`:''}</a>`).join('')}</div>
-  <div class="note">باقي المستويات (قوائم، ملفات، OOP، متقدم) قيد الإضافة. جرّب <a href="#/assistant">المساعد الذكي</a> لتكتب له طلبك فيكتب لك الكود.</div>`;
+  <h2>المنهج</h2><div class="lessons">${LESSONS.map((l,i)=>`${i===0||LESSONS[i-1].level!==l.level?`<h3 class="lvl">${l.level}</h3>`:''}<a href="#/lesson/${l.id}" class="${P(l.id).done?'done':''}"><span class="num">${P(l.id).done?'✓':l.id}</span><span class="grow">${l.title}<small>${l.level} · ${l.mins} دقيقة</small></span>${P(l.id).quiz!=null?`<span class="tag ok">اختبار ${P(l.id).quiz}/${l.quiz.length}</span>`:''}</a>`).join('')}</div>
+  <div class="note">جرّب <a href="#/assistant">المساعد الذكي</a> لتكتب له طلبك فيكتب لك الكود، أو تسأله عن أي درس.</div>`;
 }
 
 function lesson(id){
