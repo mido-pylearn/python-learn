@@ -1,7 +1,7 @@
 // Accounts + cross-device sync + community Q&A. Talks to the Cloudflare Worker "pylearn-community" (KV).
 (function(){
 const API='https://pylearn-community.m26708999.workers.dev';
-const KEYS=['prog','notes','bm','days','goal','name','pg','certs','proj','srs','ivcards','place','qp','lvl','lb'];
+const KEYS=['prog','notes','bm','days','goal','name','pg','certs','proj','srs','ivcards','place','qp','lvl','lb','exams'];
 const $=s=>document.querySelector(s),ls=localStorage;
 const J=k=>{try{return JSON.parse(ls.getItem(k))}catch{return null}};
 const S=(k,v)=>ls.setItem(k,JSON.stringify(v));
