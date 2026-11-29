@@ -27,7 +27,7 @@ function tidy(){
     const em=$('#exm5');
     if(em&&em.tagName!=='DETAILS'){
       const d=document.createElement('details');d.className='ex5';d.id='exm5';
-      const s=document.createElement('summary');s.innerHTML='🛡️ اختبارات المستويات <small class="status">· اختبر نفسك بعد كل مستوى</small>';
+      const s=document.createElement('summary');s.innerHTML='🛡️ اختبارات المستويات ';
       const first=em.querySelector('b'),small=em.querySelector('small.status');if(first)first.remove();if(small)small.remove();
       d.appendChild(s);while(em.firstChild)d.appendChild(em.firstChild);em.replaceWith(d);
     }
@@ -46,6 +46,7 @@ function tidy(){
         else frag.appendChild(n)});
       if(q.trim())frag.querySelectorAll&&frag.querySelectorAll('details.lvg').forEach(d=>d.open=true);
       else if(!frag.querySelector('details.lvg[open]')){const f=frag.querySelector('details.lvg');if(f)f.open=true}
+      frag.querySelectorAll&&frag.querySelectorAll('details.lvg a small').forEach(s=>{s.textContent=s.textContent.replace(/^[^·]*·\s*/,'')});
       list.innerHTML='';list.appendChild(frag);
     }
   }finally{busy=false}
