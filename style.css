@@ -48,3 +48,9 @@ button.btn:disabled{opacity:.5}
 .chips button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:4px 12px;margin:3px;font:inherit;font-size:14px;cursor:pointer}
 
 .lvl{margin:18px 0 6px;color:var(--accent);font-size:17px}
+.tbl{width:100%;border-collapse:collapse;margin:12px 0}.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:right}.tbl th{background:var(--card)}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:var(--card);color:var(--text);margin:6px 0 10px;box-sizing:border-box}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.badge{display:flex;flex-direction:column;align-items:center;min-width:74px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:22px;filter:grayscale(1);opacity:.45}.badge small{font-size:11px;color:var(--muted)}.badge.on{filter:none;opacity:1;border-color:#e0b800;background:rgba(255,212,59,.18)}
+.video2{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;background:var(--card)}.vframe{aspect-ratio:16/9;margin:8px 0}.vframe iframe{width:100%;height:100%;border:0;border-radius:10px}
+.sugg{display:inline-block;margin-top:8px;color:var(--accent);font-weight:700;text-decoration:none}
+.lvl small{color:var(--muted);font-weight:400}
