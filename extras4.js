@@ -45,7 +45,7 @@ function home(){
 }
 // ---- quick practice ----
 function practice(){
-  const pool=[];LESSONS.forEach(l=>(l.quiz||[]).forEach(q=>pool.push({...q,l:l.id,t:l.title})));
+  const pool=[];LESSONS.forEach(l=>(l.quiz||[]).forEach(q=>{const idx=q.o.map((_,k)=>k).sort(()=>Math.random()-.5);pool.push({q:q.q,o:idx.map(k=>q.o[k]),a:idx.indexOf(q.a),l:l.id,t:l.title})}));
   const picks=pool.sort(()=>Math.random()-.5).slice(0,5);let i=0,right=0;
   const app=$('#app');
   const step=()=>{
