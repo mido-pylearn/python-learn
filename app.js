@@ -180,10 +180,10 @@ const PLAYLIST='PLDoPjvoNmBAyE_gei5d18qkfIe-Z8mocs';
 function videoHTML(l){
   const q=encodeURIComponent('Elzero Learn Python in Arabic '+(window.VQ&&VQ[l.id]||l.title));
   return `<div class="video2"><b>🎬 فيديو الشرح</b><p class="status">كورس بايثون بالعربي من قناة Elzero Web School (مجاني على يوتيوب).</p>
-  <div id="vbox"><button class="btn" onclick="loadVideo()">▶ شغّل الكورس هنا</button> <a class="btn alt" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">🔎 دوّر على الدرس ده في الكورس</a></div></div>`;
+  <div id="vbox">${(window.VEP&&VEP[l.id])?`<p class="status">الحلقة المناسبة: #${VEP[l.id][1]} - ${VEP[l.id][2]}</p><button class="btn" onclick="loadVideo(${l.id})">▶ شغّل الحلقة دي</button>`:`<p class="status">مفيش حلقة مطابقة مؤكدة للدرس ده في الكورس.</p><button class="btn" onclick="loadVideo()">▶ شغّل الكورس هنا</button>`} <a class="btn alt" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">🔎 دوّر على الدرس ده في الكورس</a></div></div>`;
 }
-function loadVideo(){
-  $('#vbox').innerHTML=`<div class="vframe"><iframe src="https://www.youtube.com/embed/videoseries?list=${PLAYLIST}" title="Mastering Python" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="status" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=${PLAYLIST}">افتح على يوتيوب</a>`;
+function loadVideo(id){const e=id&&window.VEP&&VEP[id];
+  $('#vbox').innerHTML=`<div class="vframe"><iframe src="https://www.youtube.com/embed/${e?e[0]+'?list='+PLAYLIST:'videoseries?list='+PLAYLIST}" title="Mastering Python" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="status" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=${PLAYLIST}">افتح على يوتيوب</a>`;
 }
 function suggestLesson(text){
   const t=text.toLowerCase(),tok=x=>new Set((x.toLowerCase().match(/[a-z_]{3,}|[\u0600-\u06ff]{4,}/g)||[]));
