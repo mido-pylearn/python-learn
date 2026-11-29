@@ -143,7 +143,7 @@ async function askAI(q,log,btn){
     if(!window.AI_URL)throw new Error('المساعد لسه مش متوصّل بالسيرفر.');
     const r=await fetch(window.AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history.slice(-8)})});
     const j=await r.json();if(!r.ok)throw new Error(j.error||('خطأ '+r.status));
-    ai.textContent='';renderAI(j.reply,ai);{const sl=suggestLesson(q+' '+j.reply);if(sl){const a=document.createElement('a');a.className='sugg';a.href='#/lesson/'+sl.id;a.textContent='📚 درس مناسب ليك: '+sl.title;ai.appendChild(a)}}history.push({role:'assistant',content:j.reply});
+    ai.textContent='';renderAI(j.reply,ai);{const sl=suggestLesson(q);if(sl){const a=document.createElement('a');a.className='sugg';a.href='#/lesson/'+sl.id;a.textContent='📚 درس مناسب ليك: '+sl.title;ai.appendChild(a)}}history.push({role:'assistant',content:j.reply});
   }catch(e){ai.textContent='⚠️ '+e.message;history.pop()}
   btn.disabled=false;ai.scrollIntoView({block:'nearest'});
 }
@@ -171,11 +171,12 @@ function loadVideo(){
   $('#vbox').innerHTML=`<div class="vframe"><iframe src="https://www.youtube.com/embed/videoseries?list=${PLAYLIST}" title="Mastering Python" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a class="status" target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=${PLAYLIST}">افتح على يوتيوب</a>`;
 }
 function suggestLesson(text){
-  const t=text.toLowerCase();let best=null,bs=0;
+  const t=text.toLowerCase(),tok=x=>new Set((x.toLowerCase().match(/[a-z_]{3,}|[\u0600-\u06ff]{4,}/g)||[]));
+  let best=null,bs=0;
   for(const l of LESSONS){
-    const words=(l.title+' '+l.goals.join(' ')+' '+l.examples.join(' ')).toLowerCase().match(/[a-z_]{3,}|[\u0600-\u06ff]{4,}/g)||[];
-    let sc=0;for(const w of new Set(words)){if(t.includes(w))sc+=w.length>5?2:1}
+    let sc=0;for(const w of tok(l.title))if(t.includes(w))sc+=3;
+    for(const w of tok(l.goals.join(' ')))if(t.includes(w))sc+=1;
     if(sc>bs){bs=sc;best=l}
   }
-  return bs>=4?best:null;
+  return bs>=3?best:null;
 }
