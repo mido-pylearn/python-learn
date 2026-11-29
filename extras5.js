@@ -111,7 +111,8 @@ function startSteps(){
     if(el.classList.contains('note')){push();groups.push({els:[el],label:'ملاحظة'});continue}
     if(isH2&&/تمارين/.test(el.textContent)){push();phase=2;continue}
     if(isH2&&/اختبار/.test(el.textContent)){push();phase=3;g=[el];continue}
-    if(el.id==='quiz'){g.push(el);groups.push({els:g,label:'اختبار'});g=[];continue}
+    if(el.id==='quiz'){g.push(el);groups.push({els:g,label:'اختبار'});g=[];phase=4;continue}
+    if(phase===4){groups[groups.length-1].els.push(el);continue}
     if(phase===1){g.push(el);continue}
   }
   push();
