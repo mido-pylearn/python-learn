@@ -21,7 +21,8 @@ async function runPy(code,ns){
   const py=await loadPy();let out='';
   py.setStdout({batched:t=>out+=t+'\n'});py.setStderr({batched:t=>out+=t+'\n'});
   const g=ns||py.globals.get('dict')();
-  try{await py.runPythonAsync(code,{globals:g});return{ok:true,out:out.trimEnd(),g}}
+  try{try{await py.loadPackagesFromImports(code)}catch(_){}
+  await py.runPythonAsync(code,{globals:g});return{ok:true,out:out.trimEnd(),g}}
   catch(e){const m=String(e.message).split('\n').filter(Boolean);return{ok:false,out:out.trimEnd(),err:friendly(m[m.length-1]||String(e)),g}}
 }
 function friendly(l){
