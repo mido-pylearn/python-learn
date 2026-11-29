@@ -1,5 +1,5 @@
-const V='pl-v4',CDN='pl-cdn';
-const SHELL=['./','index.html','style.css','app.js','extras.js','extras2.js','extras3.js','data2.js','config.js','lessons.js','lessons2.js','lessons3.js','lessons4.js','lessons5.js','lessons6.js','lessons7.js','videos.js','manifest.json','icon.svg'];
+const V='pl-v5',CDN='pl-cdn';
+const SHELL=['./','index.html','style.css','app.js','extras.js','extras2.js','extras3.js','extras4.js','data2.js','config.js','lessons.js','lessons2.js','lessons3.js','lessons4.js','lessons5.js','lessons6.js','lessons7.js','videos.js','manifest.json','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==CDN).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const CDNS=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
