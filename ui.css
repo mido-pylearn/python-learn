@@ -1,0 +1,79 @@
+/* UI refresh: tokens, header, tabs, home, dark mode. Loaded after all other styles. */
+:root{--bg:#f4f6fb;--card:#fff;--text:#18202f;--muted:#5f6b80;--accent:#2f6fa8;--btn:#2f6fa8;--line:#e3e8f0;--ok:#12805c;--r:16px;--sh:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.06)}
+[data-theme=dark]{--bg:#0b1020;--card:#151c2f;--text:#e9eef8;--muted:#a3aec6;--accent:#7ab6ec;--btn:#3a79b8;--line:#26304a;--ok:#4fd1a1;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25)}
+body{line-height:1.75;font-size:16.5px;-webkit-text-size-adjust:100%}
+main{max-width:780px;padding:14px 14px 96px}
+h1{font-size:25px;line-height:1.4;margin:6px 0 10px}h2{font-size:19px;margin:24px 0 8px}
+main a:not([class]){color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.card,.panel,.xpc,.ex5,.video2{border-radius:var(--r);box-shadow:var(--sh)}
+.card{padding:16px}
+button.btn,.lnk,.xpc a.b,.xpc button,.ex5 a.b,.pl a.b,.pl button,.exm button.go,.stepbar button{background:var(--btn)!important;color:#fff!important;border-radius:12px;font-weight:600}
+.lnk.alt,button.btn.alt,.xpc button.alt{background:var(--line)!important;color:var(--text)!important}
+.pl .opts button{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)}.pl .opts button.sel{background:var(--btn)!important;color:#fff!important}
+/* header */
+.top{gap:8px;padding:8px 14px;min-height:56px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{font-size:18px;white-space:nowrap;margin-inline-end:auto}
+.top .navlink[href="#/assistant"]{display:none}
+.top .navlink{margin:0;padding:5px 12px;font-size:14px;white-space:nowrap;border-radius:999px;background:var(--bg)}
+.top .icon{width:38px;height:38px;padding:0;border-radius:999px;display:grid;place-items:center;background:var(--bg)}
+@media(max-width:560px){#acctLink{font-size:0!important;width:38px;height:38px;padding:0!important;display:grid;place-items:center}#acctLink::before{content:'👤';font-size:18px}}
+/* bottom tabs */
+.tabs{max-width:600px;margin:0 auto;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -6px 22px rgba(16,24,40,.1);background:var(--card)}
+.tabs a{padding:7px 2px 6px;font-size:11.5px;font-weight:600}
+.tabs a b{width:46px;margin:0 auto 1px;border-radius:14px;font-size:19px;line-height:30px;transition:background .15s}
+.tabs a.on b{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+/* home: hero */
+.hero{padding:18px 18px 16px;border-radius:20px;box-shadow:var(--sh)}
+.hero h1{font-size:23px;margin:0}.hero p{font-size:14.5px}
+.hero .bar{height:8px;background:rgba(255,255,255,.25);margin-top:12px}
+.hero .btn{display:block!important;text-align:center;margin-top:12px!important;padding:11px 16px!important;border-radius:12px!important}
+@media(max-width:560px){.hero>p:first-of-type{display:none}}
+/* xp card */
+.xpc{padding:14px 16px}.xpc .lv{font-size:1.05rem}
+.xpc .qs{gap:8px;margin:8px 0 12px}.xpc .q{margin:0!important;padding:6px 11px;font-size:.88rem;line-height:1.5}
+.xpc .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xpc a.b,.xpc button{text-align:center;padding:10px 8px}
+[data-theme=dark] .xpc .q.ok{background:rgba(79,209,161,.14);color:#7ee2b0;border-color:rgba(79,209,161,.4)}
+/* stats + explore */
+.panel{padding:14px 16px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{min-width:0;padding:8px 6px;font-size:12.5px;line-height:1.4}.stat b{font-size:20px}
+.panel .bar{height:8px}
+.panel .btnrow{display:flex;flex-wrap:wrap;gap:6px}.panel .btnrow .lnk{margin:0;font-size:13.5px;padding:7px 12px}
+.grid{grid-template-columns:repeat(3,1fr);gap:10px}.tile{padding:12px 6px;font-size:13.5px;line-height:1.4;box-shadow:none;background:var(--bg)}
+.tile b{font-size:24px;margin-bottom:2px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(5,1fr)}}
+/* plan + exams */
+.ex5{padding:12px 16px}#plan5{display:flex;align-items:center;justify-content:space-between;gap:10px}#plan5 a.b{float:none!important;padding:8px 14px}
+details.ex5>summary,details.lvg>summary{cursor:pointer;list-style:none;font-weight:700}details.ex5>summary::-webkit-details-marker,details.lvg>summary::-webkit-details-marker{display:none}
+details.ex5>summary::after,details.lvg>summary::after{content:'⌄';float:left;color:var(--muted);transition:transform .15s}details[open]>summary::after{transform:rotate(180deg)}
+.ex5 .rw{padding:10px 0;font-size:15px}.ex5 .rw a.b{padding:6px 16px}
+.onb{border-radius:var(--r)}[data-theme=dark] .onb{background:linear-gradient(135deg,#3a3320,#4a3f1c);color:#fff3c4}
+/* badges: single scroll row */
+.badges{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.badge{flex:0 0 auto;min-width:68px;scroll-snap-align:start;font-size:20px;padding:8px}
+/* curriculum accordion */
+.search{border-radius:14px;padding:11px 14px;box-shadow:var(--sh)}
+#list h3.lvl{display:none}
+details.lvg{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden;box-shadow:var(--sh)}
+details.lvg>summary{padding:13px 16px;color:var(--text);font-size:16px;display:block}
+details.lvg>summary small{color:var(--muted);font-weight:500;margin-inline-start:6px}
+details.lvg[open]>summary{border-bottom:1px solid var(--line)}
+details.lvg a{border:0!important;border-radius:0!important;margin:0!important;border-top:1px solid var(--line)!important;padding:11px 16px!important;background:transparent!important}
+details.lvg a:first-of-type{border-top:0!important}
+details.lvg .num{min-width:30px;height:30px;font-size:14px}
+.lessons small{font-size:12.5px}
+/* lesson page */
+.status{font-size:13.5px}
+.mm{padding:14px 16px}
+.nav{margin:20px 0}.nav a{background:var(--card);border:1px solid var(--line);padding:9px 14px;border-radius:12px;font-size:14.5px;max-width:48%}
+.q label{border-radius:12px}
+textarea.code{border-radius:12px}
+/* dark: pieces with hard-coded light colors */
+[data-theme=dark] .pq .opt.right{background:rgba(79,209,161,.15);color:#7ee2b0;border-color:rgba(79,209,161,.5)}
+[data-theme=dark] .pq .opt.wrong{background:rgba(255,107,107,.15);color:#ff9d9d;border-color:rgba(255,107,107,.5)}
+[data-theme=dark] .tag.ok{background:rgba(79,209,161,.15)}
+[data-theme=dark] .badge.on{background:rgba(255,212,59,.12)}
+[data-theme=dark] .note{background:rgba(255,212,59,.1)}
+[data-theme=dark] .tabs{box-shadow:0 -6px 22px rgba(0,0,0,.4)}
+[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea:not(.code){background:var(--card);color:var(--text);border-color:var(--line)}
+@media(min-width:900px){main{max-width:860px}}
